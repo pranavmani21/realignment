@@ -1,0 +1,78 @@
+"""OllamaClient — structured, validated LLM calls.
+
+Two safety layers stack here:
+1. Ollama's structured-output mode grammar-constrains generation to the JSON
+   Schema of the ONE action type being requested, so malformed JSON is rare.
+2. Pydantic validation catches whatever slips through; on failure we re-prompt
+   with the validation error appended so the model can correct itself.
+
+The engine still legality-checks every action independently — this client is
+never trusted to produce a *legal* move, only a *well-formed* one.
+"""
+
+from typing import TypeVar
+
+import ollama
+from pydantic import BaseModel, ValidationError
+
+T = TypeVar("T", bound=BaseModel)
+
+DEFAULT_MODEL = "qwen3:4b"
+
+
+class LLMActionError(Exception):
+    """Raised when the model cannot produce a valid action within the retry budget."""
+
+
+class OllamaClient:
+    def __init__(
+        self,
+        model: str = DEFAULT_MODEL,
+        host: str = "http://localhost:11434",
+        temperature: float = 0.7,
+        retries: int = 2,
+    ) -> None:
+        self.model = model
+        self.temperature = temperature
+        self.retries = retries
+        self._client = ollama.Client(host=host)
+
+    def is_available(self) -> bool:
+        try:
+            self._client.list()
+            return True
+        except Exception:
+            return False
+
+    def structured_call(self, schema: type[T], messages: list[dict]) -> T:
+        """Ask the model for one instance of `schema`, retrying on validation errors."""
+        msgs = list(messages)
+        last_error: Exception | None = None
+        for _ in range(1 + self.retries):
+            response = self._client.chat(
+                model=self.model,
+                messages=msgs,
+                format=schema.model_json_schema(),
+                options={"temperature": self.temperature},
+                think=False,
+            )
+            raw = response.message.content or ""
+            try:
+                return schema.model_validate_json(raw)
+            except ValidationError as exc:
+                last_error = exc
+                msgs = msgs + [
+                    {"role": "assistant", "content": raw},
+                    {
+                        "role": "user",
+                        "content": (
+                            "Your previous answer failed validation:\n"
+                            f"{exc}\n"
+                            "Respond again with ONLY a corrected JSON object."
+                        ),
+                    },
+                ]
+        raise LLMActionError(
+            f"model produced no valid {schema.__name__} after "
+            f"{1 + self.retries} attempts"
+        ) from last_error
