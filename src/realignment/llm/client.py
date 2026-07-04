@@ -10,10 +10,10 @@ The engine still legality-checks every action independently — this client is
 never trusted to produce a *legal* move, only a *well-formed* one.
 """
 
-from typing import TypeVar
+from typing import Any, TypeVar
 
 import ollama
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -44,21 +44,28 @@ class OllamaClient:
         except Exception:
             return False
 
-    def structured_call(self, schema: type[T], messages: list[dict]) -> T:
-        """Ask the model for one instance of `schema`, retrying on validation errors."""
+    def structured_call(
+        self, schema: type[T] | TypeAdapter, messages: list[dict]
+    ) -> Any:
+        """Ask the model for one instance of `schema`, retrying on validation errors.
+
+        `schema` may be a BaseModel subclass or a TypeAdapter (for unions like
+        "peek or pass" — the grammar then allows either shape).
+        """
+        adapter = schema if isinstance(schema, TypeAdapter) else TypeAdapter(schema)
         msgs = list(messages)
         last_error: Exception | None = None
         for _ in range(1 + self.retries):
             response = self._client.chat(
                 model=self.model,
                 messages=msgs,
-                format=schema.model_json_schema(),
+                format=adapter.json_schema(),
                 options={"temperature": self.temperature},
                 think=False,
             )
             raw = response.message.content or ""
             try:
-                return schema.model_validate_json(raw)
+                return adapter.validate_json(raw)
             except ValidationError as exc:
                 last_error = exc
                 msgs = msgs + [
@@ -72,7 +79,7 @@ class OllamaClient:
                         ),
                     },
                 ]
+        name = getattr(schema, "__name__", str(schema))
         raise LLMActionError(
-            f"model produced no valid {schema.__name__} after "
-            f"{1 + self.retries} attempts"
+            f"model produced no valid {name} after {1 + self.retries} attempts"
         ) from last_error
