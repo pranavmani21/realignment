@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REALIGNMENT</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+
+  <!-- Lobby -->
+  <div id="lobby" class="overlay">
+    <div class="lobby-card">
+      <h1 class="wordmark">RE<span class="flip">ALIGN</span>MENT</h1>
+      <p class="tagline">Six players. Two hidden factions. Every third round,
+        someone's loyalty is secretly rewritten.</p>
+      <div class="lobby-grid">
+        <label>Seed
+          <input id="seed" type="number" placeholder="random">
+        </label>
+        <label>Opponents
+          <select id="bots">
+            <option value="llm">LLM bots (thoughtful, slower)</option>
+            <option value="random">Practice bots (instant, mindless)</option>
+          </select>
+        </label>
+        <label>Model
+          <select id="model">
+            <option value="qwen3:8b">qwen3:8b — smarter</option>
+            <option value="qwen3:4b">qwen3:4b — faster</option>
+          </select>
+        </label>
+      </div>
+      <div class="lobby-buttons">
+        <button id="btn-play" class="primary">Deal me in</button>
+        <button id="btn-spectate">Watch the bots play</button>
+      </div>
+      <p id="lobby-error" class="error hidden"></p>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div id="game" class="hidden">
+    <header>
+      <span class="wordmark small">RE<span class="flip">ALIGN</span>MENT</span>
+      <div id="phase-track">
+        <span data-phase="night">Night</span>
+        <span data-phase="realignment">Realignment</span>
+        <span data-phase="council">Council</span>
+        <span data-phase="vote">Vote</span>
+      </div>
+      <div class="header-right">
+        <span id="round-chip" class="chip">Round —</span>
+        <button id="role-chip" class="chip role" title="Show role card">—</button>
+        <span id="seed-chip" class="chip dim"></span>
+      </div>
+    </header>
+
+    <main>
+      <section id="table"></section>
+      <aside id="log-panel">
+        <h2>Table record</h2>
+        <div id="log"></div>
+      </aside>
+    </main>
+
+    <footer id="dock" class="hidden">
+      <div id="dock-title"></div>
+      <div id="dock-notes"></div>
+      <div id="dock-body"></div>
+    </footer>
+  </div>
+
+  <!-- Role card -->
+  <div id="rolecard" class="overlay hidden">
+    <div class="lobby-card">
+      <p class="dim small-caps">Your secret role</p>
+      <h1 id="rolecard-role"></h1>
+      <p id="rolecard-faction" class="faction-line"></p>
+      <p id="rolecard-power"></p>
+      <p class="dim">Nobody at the table knows this. Keep it that way — or don't.</p>
+      <div class="lobby-buttons">
+        <button id="btn-rolecard-close" class="primary">Take your seat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div id="gameover" class="overlay hidden">
+    <div class="lobby-card wide">
+      <h1 id="gameover-title"></h1>
+      <p class="dim">The true roster, revealed at last:</p>
+      <table id="roster"></table>
+      <div class="lobby-buttons">
+        <button id="btn-again" class="primary">Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flash" class="hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

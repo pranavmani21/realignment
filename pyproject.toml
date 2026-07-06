@@ -11,10 +11,16 @@ dependencies = [
     "pydantic>=2.7",
     "ollama>=0.4.7",
     "rich>=13.7",
+    "fastapi>=0.111",
+    "uvicorn>=0.30",
+    "websockets>=12",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[tool.setuptools.package-data]
+realignment = ["web/static/*"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
