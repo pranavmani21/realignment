@@ -60,7 +60,10 @@ class OllamaClient:
                 model=self.model,
                 messages=msgs,
                 format=adapter.json_schema(),
-                options={"temperature": self.temperature},
+                # num_ctx caps the context window below Ollama's 4096 default:
+                # our prompts stay well under it, and the smaller KV cache is
+                # what lets the 8b model fit fully in 6 GB of VRAM.
+                options={"temperature": self.temperature, "num_ctx": 3072},
                 think=False,
             )
             raw = response.message.content or ""
