@@ -4,7 +4,7 @@ Streams public events to stdout as they happen, then writes a sectioned
 transcript (public / per-player private / hidden) to transcripts/ for manual
 leak auditing.
 
-Run:  python scripts/play_ai_only.py --seed 42 [--model qwen3:4b] [--max-rounds 6]
+Run:  python scripts/play_ai_only.py --seed 42 [--model qwen3:8b] [--max-rounds 6]
 """
 
 import argparse
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from realignment.config import GameConfig
 from realignment.engine import GameEngine
-from realignment.llm.client import OllamaClient
+from realignment.llm.client import DEFAULT_MODEL, OllamaClient
 from realignment.llm.prompts import PERSONAS, render_public_event
 from realignment.players.llm_player import LLMPlayer
 
@@ -23,7 +23,7 @@ from realignment.players.llm_player import LLMPlayer
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--model", default="qwen3:4b")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--max-rounds", type=int, default=8)
     args = parser.parse_args()
 

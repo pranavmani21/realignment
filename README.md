@@ -29,7 +29,7 @@ and `tests/test_secrecy_invariants.py` enforces the rule mechanically.
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e .[dev]
-ollama pull qwen3:4b
+ollama pull qwen3:8b
 ```
 
 ## Run

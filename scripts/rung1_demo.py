@@ -2,14 +2,14 @@
 a VALIDATED structured move.
 
 Hand-builds a mid-game situation for a Seer and asks the model who to peek.
-Run with:  python scripts/rung1_demo.py [--runs 10] [--model qwen3:4b]
+Run with:  python scripts/rung1_demo.py [--runs 10] [--model qwen3:8b]
 """
 
 import argparse
 import sys
 import time
 
-from realignment.llm.client import OllamaClient
+from realignment.llm.client import DEFAULT_MODEL, OllamaClient
 from realignment.llm.prompts import RULES_BRIEF, render_view
 from realignment.models import (
     CouncilStatement,
@@ -68,7 +68,7 @@ def build_demo_view() -> PrivateView:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=10)
-    parser.add_argument("--model", default="qwen3:4b")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     args = parser.parse_args()
 
     client = OllamaClient(model=args.model)

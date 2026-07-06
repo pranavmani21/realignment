@@ -21,6 +21,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
     "llm: tests that require a running Ollama server (deselect with '-m \"not llm\"')",
 ]

@@ -10,7 +10,7 @@ import sys
 
 from realignment.config import GameConfig
 from realignment.engine import GameEngine, build_private_view
-from realignment.llm.client import OllamaClient
+from realignment.llm.client import DEFAULT_MODEL, OllamaClient
 from realignment.llm.prompts import PERSONAS, ROLE_CARDS, render_public_event
 from realignment.players.human_player import HumanPlayer
 from realignment.players.llm_player import LLMPlayer
@@ -22,7 +22,7 @@ HUMAN_SEAT = "nova"
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="realignment")
     parser.add_argument("--seed", type=int, default=None)
-    parser.add_argument("--model", default="qwen3:4b")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--ai-only", action="store_true")
     parser.add_argument("--max-rounds", type=int, default=12)
     parser.add_argument("--realignment-every", type=int, default=3)
